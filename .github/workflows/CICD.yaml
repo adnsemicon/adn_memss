@@ -22,21 +22,10 @@ jobs:
         id: tagged-files
         shell: bash
         env:
-          GH_TOKEN: ${{ secrets.ADN_SECRET_FOEZ_PAT }}
-          KEY_0: ${{ secrets.FOEZ_API_KEY_0 }}
-          KEY_1: ${{ secrets.FOEZ_API_KEY_1 }}
-          KEY_2: ${{ secrets.FOEZ_API_KEY_2 }}
-          KEY_3: ${{ secrets.FOEZ_API_KEY_3 }}
-          KEY_4: ${{ secrets.FOEZ_API_KEY_4 }}
-          KEY_5: ${{ secrets.FOEZ_API_KEY_5 }}
-          KEY_6: ${{ secrets.FOEZ_API_KEY_6 }}
-          KEY_7: ${{ secrets.FOEZ_API_KEY_7 }}
-          INDEX: ${{ vars.KEY_INDEX }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
         run: |
           directive_regex='^[[:space:]]*(//|#|--|/\*+|\*+)?[[:space:]]*@foez-bhai\b'
           workflow_file="./.github/workflows/foez-bhai-tag.yml"
-          KEYS=("$KEY_0" "$KEY_1" "$KEY_2" "$KEY_3" "$KEY_4" "$KEY_5" "$KEY_6" "$KEY_7")
-          CURRENT_INDEX=$(( ${INDEX:-0} % 8 ))
           mapfile -d '' files < <(
             grep -RIlZ --exclude-dir=.git --exclude-dir=.github --exclude-dir=document --exclude-dir=submodule -E "$directive_regex" . |
               while IFS= read -r -d '' file; do
@@ -48,15 +37,11 @@ jobs:
           if [ "${#files[@]}" -gt 0 ]; then
             printf '%s\0' "${files[@]}" > tagged-files.txt
             while IFS= read -r -d '' file; do
-              API_KEY="${KEYS[$CURRENT_INDEX]}"
-              echo "::add-mask::$API_KEY"
-              echo "Processing file: $file with API_KEY index: $CURRENT_INDEX"
-              python .github/gemini.py "$file" --api-key "$API_KEY" -o output.foez
+              echo "Processing file: $file"
+              python .github/nemotron.py "$file" -o output.foez
               mv output.foez "$file"
               echo "" >> "$file"
               rm -rf __pycache__
-              CURRENT_INDEX=$(( (CURRENT_INDEX + 1) % 8 ))
-              gh variable set KEY_INDEX --body "$CURRENT_INDEX" --repo "${{ github.repository }}"
             done < tagged-files.txt
           fi
           rm -rf tagged-files.txt
