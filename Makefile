@@ -122,12 +122,13 @@ endif
 	@sort -u $(REPO_ROOT)/reuse.f > $(REPO_ROOT)/reuse2.f
 	@mv $(REPO_ROOT)/reuse2.f $(REPO_ROOT)/reuse.f
 
-.PHONY: $(REPO_ROOT)/local.f
-$(REPO_ROOT)/local.f:
+.PHONY: $(BUILD_DIR)/local.f
+$(BUILD_DIR)/local.f:
+	@make -s $(BUILD_DIR)
 	@echo -e "\033[1;33m#\033[0m Generating Testbench Filelist"
-	@echo "-i $(REPO_ROOT)/testbench" > $(REPO_ROOT)/local.f
-	@find $(REPO_ROOT)/testbench -maxdepth 1 -name "*.sv" >> $(REPO_ROOT)/local.f
-	@sed -i 's|$(REPO_ROOT)|$$\{$(REPO_NAME_EXP)\}|g' $(REPO_ROOT)/local.f
+	@echo "-i $(REPO_ROOT)/testbench" > $(BUILD_DIR)/local.f
+	@find $(REPO_ROOT)/testbench -maxdepth 1 -name "*.sv" >> $(BUILD_DIR)/local.f
+	@sed -i 's|$(REPO_ROOT)|$$\{$(REPO_NAME_EXP)\}|g' $(BUILD_DIR)/local.f
 
 .PHONY: $(BUILD_DIR)/XSIM_ARGS
 $(BUILD_DIR)/XSIM_ARGS:
@@ -151,11 +152,11 @@ get_hash:
 	@touch $(BUILD_DIR)/hash_old
 	@$(eval var = $(shell grep -E "^-i " $(REPO_ROOT)/reuse.f | sed "s/-i //g" || echo ""))
 	@if [ -n "$(var)" ]; then find $(var) -type f > $(BUILD_DIR)/build_list; fi
-	@$(eval var = $(shell grep -E "^-i " $(REPO_ROOT)/local.f | sed "s/-i //g" || echo ""))
+	@$(eval var = $(shell grep -E "^-i " $(BUILD_DIR)/local.f | sed "s/-i //g" || echo ""))
 	@if [ -n "$(var)" ]; then find $(var) -type f >> $(BUILD_DIR)/build_list; fi
 	@$(eval var = $(shell cat $(REPO_ROOT)/reuse.f | sed "s/^-i .*//g"))
 	@$(foreach file, $(var), echo $(file) >> $(BUILD_DIR)/build_list;)
-	@$(eval var = $(shell cat $(REPO_ROOT)/local.f | sed "s/^-i .*//g"))
+	@$(eval var = $(shell cat $(BUILD_DIR)/local.f | sed "s/^-i .*//g"))
 	@$(foreach file, $(var), echo $(file) >> $(BUILD_DIR)/build_list;)
 	@xargs -a $(BUILD_DIR)/build_list sha512sum > $(BUILD_DIR)/hash_new
 
@@ -166,7 +167,7 @@ compile_this_module:
 		echo -e "\033[1;33m#\033[0m Source files have not changed, skipping compilation."; \
 	else \
 		echo -e "\033[1;33m#\033[0m Source files have changed, recompiling..."; \
-		cd $(BUILD_DIR) && $(XVLOG) -d SIMULATION -sv -f $(REPO_ROOT)/reuse.f -f $(REPO_ROOT)/local.f -log $(LOG_DIR)/xvlog_$(shell date +%Y%m%d_%H%M%S).log $(O_EW); \
+		cd $(BUILD_DIR) && $(XVLOG) -d SIMULATION -sv -f $(REPO_ROOT)/reuse.f -f $(BUILD_DIR)/local.f -log $(LOG_DIR)/xvlog_$(shell date +%Y%m%d_%H%M%S).log $(O_EW); \
 		cp $(BUILD_DIR)/hash_new $(BUILD_DIR)/hash_old; \
 		rm -rf $(BUILD_DIR)/xelab_*; \
 	fi
@@ -187,16 +188,18 @@ __ENV_BUILD__:
 	@make -s $(BUILD_DIR)
 	@make -s $(LOG_DIR)
 	@make -s $(REPO_ROOT)/reuse.f
-	@make -s $(REPO_ROOT)/local.f
+	@make -s $(BUILD_DIR)/local.f
 	@make -s compile_all
 	@make -s $(BUILD_DIR)/xelab_$(TOP)
 
 .PHONY: simulate
 simulate:
 	@make -s __ENV_BUILD__ TOP=$(TOP)
+	@make -s __PRE_SIMULATE__ TOP=$(TOP) TN=$(TN) TC=$(TC)
 	@make -s $(BUILD_DIR)/XSIM_ARGS GUI=$(GUI) TN=$(TN) TC=$(TC) VCD=$(VCD) DEBUG=$(DEBUG)
 	@echo -e "\033[1;33m#\033[0m Simulating TOP:$(TOP) Test:$(TN) Count:$(TC)"
 	@cd $(BUILD_DIR) && $(XSIM) snap_$(TOP) -f $(BUILD_DIR)/XSIM_ARGS --cov_db_name ${TOP} -log $(LOG_DIR)/xsim_$(TOP)_$(TN)_$(shell date +%Y%m%d_%H%M%S).log $(H_EW)
+	@make -s __POST_SIMULATE__ TOP=$(TOP) TN=$(TN) TC=$(TC)
 ifneq ($(VCD), 0)
 	@echo -e "\033[1;33m#\033[0m Loading VCD waveform file"
 	@gtkwave $(REPO_ROOT)/wcfg/$(TOP).gtkw || gtkwave $(BUILD_DIR)/$(TOP).vcd
@@ -241,7 +244,7 @@ regression:
 .PHONY: update_doc_list
 update_doc_list:
 	@make -s $(REPO_ROOT)/reuse.f
-	@make -s $(REPO_ROOT)/local.f
+	@make -s $(BUILD_DIR)/local.f
 	@make -s create_all_docs
 	@cat readme_base.md > readme.md
 	@echo "" >> readme.md
