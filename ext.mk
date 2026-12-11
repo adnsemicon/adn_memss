@@ -17,3 +17,13 @@ DN := -d den8192Mb
 .PHONY: compile_micron_ddr3
 compile_micron_ddr3:
 	@cd $(BUILD_DIR) && $(XVLOG) -sv $(SG) $(DN) -f $(MICRON_DDR3)/reuse.f -log $(LOG_DIR)/xvlog_micron_ddr3_$(shell date +%Y%m%d_%H%M%S).log $(O_EW);
+
+# @make -s __PRE_SIMULATE__ TOP=$(TOP) TN=$(TN) TC=$(TC)
+.PHONY: __PRE_SIMULATE__
+__PRE_SIMULATE__:
+	@true
+
+# @make -s __POST_SIMULATE__ TOP=$(TOP) TN=$(TN) TC=$(TC)
+.PHONY: __POST_SIMULATE__
+__POST_SIMULATE__:
+	@true
