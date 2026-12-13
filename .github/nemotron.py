@@ -37,7 +37,7 @@ RETRYABLE_STATUS = {408, 409, 425, 429, 500, 502, 503, 504}
 MODEL_FAMILY_PATTERN = re.compile(r"nemotron-3-ultra", re.IGNORECASE)
 THINK_PATTERN = re.compile(r"<think>.*?</think>\s*", re.DOTALL | re.IGNORECASE)
 DIRECTIVE_PATTERN = re.compile(
-	r"(?m)^\s*(?://|#|--|/\*+|\*+)?\s*@foez-bhai\b(?P<instruction>.*)$"
+	r"(?m)^\s*(?://|#|--|/\*+|\*+)?\s*@nemotron\b(?P<instruction>.*)$"
 )
 
 
@@ -297,12 +297,11 @@ def strip_code_fences(text: str) -> str:
 def build_prompt(file_name: str, file_text: str, instruction: str) -> str:
 	return (
 		"You are editing a source file. "
-		"Apply only the first @foez-bhai directive described below and return only the full updated file contents. "
-		"Do not add explanations. Remove the processed @foez-bhai line from the file. "
-		"If you find any spelling mistake, roast it in Rick and Morty style. "
-		"Leave any other @foez-bhai directives unchanged unless the requested edit must touch nearby code.\n\n"
+		"Apply only the first @nemotron directive described below and return only the full updated file contents. "
+		"Do not add explanations. Remove the processed @nemotron line from the file. "
+		"Leave any other @nemotron directives unchanged unless the requested edit must touch nearby code.\n\n"
 		f"File name: {file_name}\n"
-		f"Instruction from the first @foez-bhai marker: {instruction.strip()}\n\n"
+		f"Instruction from the first @nemotron marker: {instruction.strip()}\n\n"
 		"Current file contents:\n"
 		"```text\n"
 		f"{file_text}"
@@ -339,7 +338,7 @@ def process_file(
 
 		instruction = match.group("instruction").strip()
 		if not instruction:
-			raise RuntimeError("Found an @foez-bhai marker without any instruction text on the same line.")
+			raise RuntimeError("Found an @nemotron marker without any instruction text on the same line.")
 
 		prompt = build_prompt(input_path.name, current_text, instruction)
 		updated_text = client.chat(prompt, max_tokens)
@@ -350,7 +349,7 @@ def process_file(
 		directives_applied += 1
 
 	if not directives_applied:
-		raise RuntimeError("No @foez-bhai directives were found in the input file.")
+		raise RuntimeError("No @nemotron directives were found in the input file.")
 
 	output_path.write_text(current_text, encoding="utf-8")
 	return output_path, directives_applied
@@ -376,14 +375,14 @@ def print_latest_version(client: NvidiaClient) -> None:
 def parse_args() -> argparse.Namespace:
 	parser = argparse.ArgumentParser(
 		description=(
-			"Apply @foez-bhai directives in a text file using Nemotron 3 Ultra 550B A55B and write the result "
+			"Apply @nemotron directives in a text file using Nemotron 3 Ultra 550B A55B and write the result "
 			"to nemotron.<original-name>, or print the latest Nemotron 3 Ultra version with --latest-version."
 		)
 	)
 	parser.add_argument(
 		"input_file",
 		nargs="?",
-		help="Path to the input file that contains @foez-bhai directives.",
+		help="Path to the input file that contains @nemotron directives.",
 	)
 	parser.add_argument(
 		"-o",

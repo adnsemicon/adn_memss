@@ -24,8 +24,8 @@ jobs:
         env:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
         run: |
-          directive_regex='^[[:space:]]*(//|#|--|/\*+|\*+)?[[:space:]]*@foez-bhai\b'
-          workflow_file="./.github/workflows/foez-bhai-tag.yml"
+          directive_regex='^[[:space:]]*(//|#|--|/\*+|\*+)?[[:space:]]*@nemotron\b'
+          workflow_file="./.github/workflows/nemotron-tag.yml"
           mapfile -d '' files < <(
             grep -RIlZ --exclude-dir=.git --exclude-dir=.github --exclude-dir=document --exclude-dir=submodule -E "$directive_regex" . |
               while IFS= read -r -d '' file; do
