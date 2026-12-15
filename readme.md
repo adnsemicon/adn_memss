@@ -21,6 +21,7 @@
 [`adn_common_parity_generator`](https://github.com/adnsemicon/adn_common/blob/main/document/source/adn_common_parity_generator.md)
 [`adn_common_pipeline_join`](https://github.com/adnsemicon/adn_common/blob/main/document/source/adn_common_pipeline_join.md)
 [`adn_common_pipeline`](https://github.com/adnsemicon/adn_common/blob/main/document/source/adn_common_pipeline.md)
+[`adn_common_pipeline_multi_stage`](https://github.com/adnsemicon/adn_common/blob/main/document/source/adn_common_pipeline_multi_stage.md)
 [`adn_common_pipeline_split`](https://github.com/adnsemicon/adn_common/blob/main/document/source/adn_common_pipeline_split.md)
 [`adn_common_pmi_mem`](https://github.com/adnsemicon/adn_common/blob/main/document/source/adn_common_pmi_mem.md)
 [`adn_common_pmi_width_converter_down`](https://github.com/adnsemicon/adn_common/blob/main/document/source/adn_common_pmi_width_converter_down.md)
