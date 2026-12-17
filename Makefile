@@ -96,16 +96,28 @@ $(BUILD_DIR) $(LOG_DIR) $(REPORT_DIR):
 
 .PHONY: clean
 clean:
+	@make -s clean_build
+
+.PHONY: clean_build
+clean_build:
 	@echo -e "\033[1;33m#\033[0m Cleaning build directory"
 	@rm -rf $(BUILD_DIR)
 
-.PHONY: clean_full
-clean_full:
-	@make -s clean
+.PHONY: clean_log
+clean_log:
 	@echo -e "\033[1;33m#\033[0m Cleaning log directories"
 	@rm -rf $(LOG_DIR)
+
+.PHONY: clean_report
+clean_report:
 	@echo -e "\033[1;33m#\033[0m Cleaning coverage directories"
 	@rm -rf $(REPORT_DIR)
+
+.PHONY: clean_full
+clean_full:
+	@make -s clean_build
+	@make -s clean_log
+	@make -s clean_report
 
 .PHONY: $(REPO_ROOT)/reuse.f
 $(REPO_ROOT)/reuse.f:
@@ -167,9 +179,9 @@ compile_this_module:
 		echo -e "\033[1;33m#\033[0m Source files have not changed, skipping compilation."; \
 	else \
 		echo -e "\033[1;33m#\033[0m Source files have changed, recompiling..."; \
+		rm -rf $(BUILD_DIR)/xelab_*; \
 		cd $(BUILD_DIR) && $(XVLOG) -d SIMULATION -sv -f $(REPO_ROOT)/reuse.f -f $(BUILD_DIR)/local.f -log $(LOG_DIR)/xvlog_$(shell date +%Y%m%d_%H%M%S).log $(O_EW); \
 		cp $(BUILD_DIR)/hash_new $(BUILD_DIR)/hash_old; \
-		rm -rf $(BUILD_DIR)/xelab_*; \
 	fi
 
 # Elaborate
@@ -221,10 +233,10 @@ compile_submodule:
 	FILE_HASH=$$(cat $(BUILD_DIR)/$(SUB)_commit 2>/dev/null || echo ""); \
 	if [ "$$SUB_HASH" != "$$FILE_HASH" ] || [ -z "$$SUB_HASH" ]; then \
 		echo -e "\033[1;33m#\033[0m Submodule $(SUB) commit has changed, recompiling..."; \
+		rm -f $(BUILD_DIR)/xelab_*; \
 		echo -n $(shell git submodule status $(REPO_ROOT)/submodule/$(SUB) | awk '{print $$1}') > $(BUILD_DIR)/$(SUB)_commit; \
 		cd $(BUILD_DIR) && $(XVLOG) -sv -f $(REPO_ROOT)/submodule/$(SUB)/reuse.f -log $(LOG_DIR)/xvlog_$(SUB)_$(shell date +%Y%m%d_%H%M%S).log $(O_EW); \
 		git submodule status $(REPO_ROOT)/submodule/$(SUB) | awk '{print $$1}' > $(BUILD_DIR)/$(SUB)_commit; \
-		rm -f $(BUILD_DIR)/xelab_*; \
 	else \
 		echo -e "\033[1;33m#\033[0m Submodule $(SUB) commit has not changed, skipping compilation."; \
 	fi
