@@ -45,6 +45,12 @@ LINE_2 := Copyright (c) $(shell date +%Y) ADN Semiconductors
 LINE_3 := Licensed under the MIT License
 LINE_4 := See LICENSE file in the project root for full license information
 
+XVLOG_FLAGS += -sv
+XVLOG_FLAGS += -d SIMULATION
+ifneq ($(DEBUG), 0)
+XVLOG_FLAGS += -d DEBUG
+endif
+
 ####################################################################################################
 # VIVADO
 ####################################################################################################
@@ -180,7 +186,7 @@ compile_this_module:
 	else \
 		echo -e "\033[1;33m#\033[0m Source files have changed, recompiling..."; \
 		rm -rf $(BUILD_DIR)/xelab_*; \
-		cd $(BUILD_DIR) && $(XVLOG) -d SIMULATION -sv -f $(REPO_ROOT)/reuse.f -f $(BUILD_DIR)/local.f -log $(LOG_DIR)/xvlog_$(shell date +%Y%m%d_%H%M%S).log $(O_EW); \
+		cd $(BUILD_DIR) && $(XVLOG) $(XVLOG_FLAGS) -f $(REPO_ROOT)/reuse.f -f $(BUILD_DIR)/local.f -log $(LOG_DIR)/xvlog_$(shell date +%Y%m%d_%H%M%S).log $(O_EW); \
 		cp $(BUILD_DIR)/hash_new $(BUILD_DIR)/hash_old; \
 	fi
 
@@ -204,6 +210,8 @@ __ENV_BUILD__:
 	@make -s compile_all
 	@make -s $(BUILD_DIR)/xelab_$(TOP)
 
+.PHONY: __PRE_SIMULATE__
+.PHONY: __POST_SIMULATE__
 .PHONY: simulate
 simulate:
 	@make -s __ENV_BUILD__ TOP=$(TOP)
