@@ -251,9 +251,9 @@ module adn_memss_ddr3_controller_tb;
       if (ddr3_ck_n !== 1'b0) begin
         $display("[ERROR @ %0t] Differential clock complementarity violation: ck_p=%b, ck_n=%b",
                  $realtime, ddr3_ck_p, ddr3_ck_n);
-        note_case(0);
+        `NOTE_CASE(0)
       end else begin
-        note_case(1);
+        `NOTE_CASE(1)
       end
       if (last_ck_pos > 0) measured_ck_period = $realtime - last_ck_pos;
       last_ck_pos = $realtime;
@@ -457,9 +457,9 @@ module adn_memss_ddr3_controller_tb;
       if (actual_beat !== expected_beat) begin
         $display("[ERROR @ %0t] Mismatch at Addr 0x%08h Beat %0d! Expected: 0x%016h, Got: 0x%016h",
                  $realtime, base_addr, beat, expected_beat, actual_beat);
-        note_case(0);
+        `NOTE_CASE(0)
       end else begin
-        note_case(1);
+        `NOTE_CASE(1)
       end
 
       // Accept exactly the sampled beat on the next clock edge.
@@ -488,9 +488,9 @@ module adn_memss_ddr3_controller_tb;
         $display(
             "[ERROR @ %0t] DDR3 CK period (%0.1f ps) did not follow throttled clk (expected %0.1f ps)!",
             $realtime, measured_ck_period, expected_ck_period);
-        note_case(0);
+        `NOTE_CASE(0)
       end else begin
-        note_case(1);
+        `NOTE_CASE(1)
       end
     end
     set_clk_throttle(1);
@@ -541,9 +541,9 @@ module adn_memss_ddr3_controller_tb;
       $display(
           "[ERROR @ %0t] Controller self-initialized or left reset state without init_do! init_done=%b rst_n=%b cke=%b wa_ready=%b ra_ready=%b idle=%b",
           $realtime, init_done, ddr3_rst_n, ddr3_cke, wa_ready, ra_ready, idle);
-      note_case(0);
+      `NOTE_CASE(0)
     end else begin
-      note_case(1);
+      `NOTE_CASE(1)
     end
 
     // Manually trigger DDR3 Initialization
