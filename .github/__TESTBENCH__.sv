@@ -6,16 +6,18 @@
 `define VCD TESTBENCH_CONTROL::vcd
 `define DEBUG TESTBENCH_CONTROL::debug
 
-`define NOTE_CASE(__RESULT__, __DEBUG__=0, __MESSAGE__="")                                         \
+`define NOTE_CASE(__RESULT__, __DEBUG__=0, __MESSAGE__=())                                         \
 begin                                                                                              \
   if (``__RESULT__``) begin                                                                        \
     `PASSED_CASES++;                                                                               \
     if ((``__DEBUG__`` <= `DEBUG)) begin                                                           \
-      $display("\033[0;32mPASS\033[0m [%0t] ", $realtime, ``__MESSAGE__``);                        \
+      $write("\033[0;32mPASS\033[0m [%0t] ", $realtime);                                           \
+      $display(``__MESSAGE__``);                                                                   \
     end                                                                                            \
   end else begin                                                                                   \
     `FAILED_CASES++;                                                                               \
-    $display("\033[0;31mFAIL\033[0m [%0t] ", $realtime, ``__MESSAGE__``);                          \
+    $write("\033[0;31mFAIL\033[0m [%0t] ", $realtime);                                             \
+    $display(``__MESSAGE__``);                                                                     \
   end                                                                                              \
 end                                                                                                \
 

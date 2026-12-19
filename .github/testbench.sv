@@ -18,6 +18,47 @@ See LICENSE file in the project root for full license information
 
 */
 
+/*
+|              ____ _       _           _  __     __         _       _     _                       |
+|             / ___| | ___ | |__   __ _| | \ \   / /_ _ _ __(_) __ _| |__ | | ___  ___             |
+|            | |  _| |/ _ \| '_ \ / _` | |  \ \ / / _` | '__| |/ _` | '_ \| |/ _ \/ __|            |
+|            | |_| | | (_) | |_) | (_| | |   \ V / (_| | |  | | (_| | |_) | |  __/\__ \            |
+|             \____|_|\___/|_.__/_\__,_|_|    \_/ \__,_|_| _|_|\__,_|_.__/|_|\___||___/            |
+|                       ( _ )   |  ___|   _ _ __   ___| |_(_) ___  _ __  ___                       |
+|                       / _ \/\ | |_ | | | | '_ \ / __| __| |/ _ \| '_ \/ __|                      |
+|                      | (_>  < |  _|| |_| | | | | (__| |_| | (_) | | | \__ \                      |
+|                       \___/\/ |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/                      |
+
++===============+=========+========================================================================+
+| Macro         | Type    | Description                                                            |
++===============+=========+========================================================================+
+| `PASSED_CASES | longint | Counter for the number of passed test cases                            |
++---------------+---------+------------------------------------------------------------------------+
+| `FAILED_CASES | longint | Counter for the number of failed test cases                            |
++---------------+---------+------------------------------------------------------------------------+
+| `TOP_NAME     | string  | Name of the top module being simulated                                 |
++---------------+---------+------------------------------------------------------------------------+
+| `TEST_NAME    | string  | Name of the test being executed, can be set via command line argument  |
+|               |         | `TN` (default `"default"`)                                             |
++---------------+---------+------------------------------------------------------------------------+
+| `TEST_COUNT   | int     | Number of test iterations to run, can be set via command line argument |
+|               |         | `TC` (default `1`)                                                     |
++---------------+---------+------------------------------------------------------------------------+
+| `VCD          | int     | Flag to indicate whether to generate VCD file, can be set via command  |
+|               |         | line argument `VCD` (default `0`)                                      |
++---------------+---------+------------------------------------------------------------------------+
+| `DEBUG        | int     | Flag to indicate whether to enable debug mode, can be set via command  |
+|               |         | line argument `DEBUG` (default `0`)                                    |
++---------------+---------+------------------------------------------------------------------------+
+
+`NOTE_CASE(__RESULT__, __DEBUG__, (__MESSAGE__))
+    Records a test case result. Increments `PASSED_CASES when __RESULT__ is true (printing a green
+    `PASS` message with `$realtime` if __DEBUG__ <= `DEBUG), or increments `FAILED_CASES and prints
+    a red `FAIL` message with `$realtime`. __DEBUG__ is optional argument. Debug is mandatory when
+    __MESSAGE__ is provided.
+
+*/
+
 module testbench_model;
 
   `TESTBENCH_SETUP
@@ -72,8 +113,8 @@ module testbench_model;
 
   initial begin  // main initial
 
-    note_case(1);  // This is a PASS
-    note_case(0);  // And this is a FAIL
+    `NOTE_CASE(1, 0, ("Basic check passed"));
+    `NOTE_CASE(0, 0, ("Example failure"));
 
     $finish;
 
