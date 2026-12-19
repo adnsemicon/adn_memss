@@ -186,7 +186,7 @@ compile_this_module:
 	else \
 		echo -e "\033[1;33m#\033[0m Source files have changed, recompiling..."; \
 		rm -rf $(BUILD_DIR)/xelab_*; \
-		cd $(BUILD_DIR) && $(XVLOG) $(XVLOG_FLAGS) -f $(REPO_ROOT)/reuse.f -f $(BUILD_DIR)/local.f -log $(LOG_DIR)/xvlog_$(shell date +%Y%m%d_%H%M%S).log $(O_EW); \
+		cd $(BUILD_DIR) && $(XVLOG) $(XVLOG_FLAGS) $(REPO_ROOT)/.github/__TESTBENCH__.sv -f $(REPO_ROOT)/reuse.f -f $(BUILD_DIR)/local.f -log $(LOG_DIR)/xvlog_$(shell date +%Y%m%d_%H%M%S).log $(O_EW); \
 		cp $(BUILD_DIR)/hash_new $(BUILD_DIR)/hash_old; \
 	fi
 
