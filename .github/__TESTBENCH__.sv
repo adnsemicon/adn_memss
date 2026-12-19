@@ -12,12 +12,12 @@ begin                                                                           
     `PASSED_CASES++;                                                                               \
     if ((``__DEBUG__`` <= `DEBUG)) begin                                                           \
       $write("\033[0;32mPASS\033[0m [%0t] ", $realtime);                                           \
-      $display(``__MESSAGE__``);                                                                   \
+      $display ``__MESSAGE__`` ;                                                                   \
     end                                                                                            \
   end else begin                                                                                   \
     `FAILED_CASES++;                                                                               \
     $write("\033[0;31mFAIL\033[0m [%0t] ", $realtime);                                             \
-    $display(``__MESSAGE__``);                                                                     \
+    $display ``__MESSAGE__`` ;                                                                     \
   end                                                                                              \
 end                                                                                                \
 
