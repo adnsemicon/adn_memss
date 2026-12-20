@@ -32,15 +32,15 @@ test_report_group test_report = new();                                          
                                                                                                    \
 initial begin                                                                                      \
   $timeformat(-9, 0, "ns");                                                                        \
-  `TOP_NAME = $sformatf("%m");                                                                     \
-  if (!$value$plusargs("TN=%s", `TEST_NAME)) `TEST_NAME = "default";                               \
-  if (!$value$plusargs("TC=%d", `TEST_COUNT)) `TEST_COUNT = 1;                                     \
+  `TOP = $sformatf("%m");                                                                     \
+  if (!$value$plusargs("TN=%s", `TEST)) `TEST = "default";                               \
+  if (!$value$plusargs("TC=%d", `COUNT)) `COUNT = 1;                                     \
   if (!$value$plusargs("VCD=%d", `VCD)) `VCD = 0;                                                  \
-  if (`VCD) $dumpfile($sformatf("%s.vcd", `TOP_NAME));                                             \
+  if (`VCD) $dumpfile($sformatf("%s.vcd", `TOP));                                             \
   if (`VCD) $dumpvars(0);                                                                          \
   if (!$value$plusargs("DEBUG=%d", `DEBUG)) `DEBUG = 0;                                            \
   $display("SIMULATING TOP: %s, TEST: %s, COUNT: %0d, VCD: %0d, DEBUG: %0d",                       \
-            `TOP_NAME, `TEST_NAME, `TEST_COUNT, `VCD, `DEBUG);                                     \
+            `TOP, `TEST, `COUNT, `VCD, `DEBUG);                                     \
 end                                                                                                \
                                                                                                    \
 final begin                                                                                        \
