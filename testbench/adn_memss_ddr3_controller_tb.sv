@@ -18,8 +18,6 @@
 
 module adn_memss_ddr3_controller_tb;
 
-  // bring in the testbench essentials functions and macros
-  `include "vip/adn_common_tb_headers.sv"
 
   // -------------------------------------------------------------------------
   // Parameters
