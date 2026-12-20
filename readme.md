@@ -9,6 +9,7 @@
 [`adn_common_bin_to_gray`](https://github.com/adnsemicon/adn_common/blob/main/document/source/adn_common_bin_to_gray.md)
 [`adn_common_cdc_fifo`](https://github.com/adnsemicon/adn_common/blob/main/document/source/adn_common_cdc_fifo.md)
 [`adn_common_decoder`](https://github.com/adnsemicon/adn_common/blob/main/document/source/adn_common_decoder.md)
+[`adn_common_dual_port_bram`](https://github.com/adnsemicon/adn_common/blob/main/document/source/adn_common_dual_port_bram.md)
 [`adn_common_dual_port_ram`](https://github.com/adnsemicon/adn_common/blob/main/document/source/adn_common_dual_port_ram.md)
 [`adn_common_edge_detect`](https://github.com/adnsemicon/adn_common/blob/main/document/source/adn_common_edge_detect.md)
 [`adn_common_encoder`](https://github.com/adnsemicon/adn_common/blob/main/document/source/adn_common_encoder.md)
