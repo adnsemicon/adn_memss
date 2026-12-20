@@ -20,6 +20,7 @@ jobs:
 
       - name: Process tagged files
         id: tagged-files
+        timeout-minutes: 60
         shell: bash
         env:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
@@ -38,7 +39,7 @@ jobs:
             printf '%s\0' "${files[@]}" > tagged-files.txt
             while IFS= read -r -d '' file; do
               echo "Processing file: $file"
-              python .github/nemotron.py "$file" -o output.foez
+              python -u .github/nemotron.py "$file" -o output.foez
               mv output.foez "$file"
               echo "" >> "$file"
               rm -rf __pycache__

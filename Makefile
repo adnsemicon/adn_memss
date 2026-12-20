@@ -17,7 +17,7 @@ LOG_DIR := $(REPO_ROOT)/log
 REPORT_DIR := $(REPO_ROOT)/report
 
 TEST  := default
-COUNT := 0
+COUNT := 1
 VCD   := 0
 DEBUG := 0
 GUI   := 0
