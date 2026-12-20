@@ -3,3 +3,4 @@ ${ADN_MEMSS}/interface/dummy_interface.sv
 ${ADN_MEMSS}/source/dummy_rtl.sv
 -i ${ADN_COMMON}/include
 -i ${ADN_MEMSS}/include
+-i ${MICRON_DDR3}/include
