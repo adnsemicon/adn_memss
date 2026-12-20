@@ -8,4 +8,3 @@ ${ADN_MEMSS}/source/adn_memss_top.sv
 ${ADN_MEMSS}/source/dummy_rtl.sv
 -i ${ADN_COMMON}/include
 -i ${ADN_MEMSS}/include
--i ${MICRON_DDR3}/include
