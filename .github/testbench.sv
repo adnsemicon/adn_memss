@@ -51,11 +51,37 @@ See LICENSE file in the project root for full license information
 |               |         | line argument `DEBUG` (default `0`)                                    |
 +---------------+---------+------------------------------------------------------------------------+
 
+
 `NOTE_CASE(__RESULT__, __DEBUG__, (__MESSAGE__))
-    Records a test case result. Increments `PASSED_CASES when __RESULT__ is true (printing a green
-    `PASS` message with `$realtime` if __DEBUG__ <= `DEBUG), or increments `FAILED_CASES and prints
-    a red `FAIL` message with `$realtime`. __DEBUG__ is optional argument. Debug is mandatory when
-    __MESSAGE__ is provided.
+
+Arguments:
+
+  * __RESULT__ (required): The condition you're checking (e.g., out == expected).
+
+  * __DEBUG__ (optional): A verbosity threshold for printing passing results.
+
+  * __MESSAGE__ (optional): Extra text/formatting to include in the log. The extra parentheses
+    around (__MESSAGE__) usually mean you can pass a $display-style format string with arguments.
+    Because arguments are positional, you must include __DEBUG__ if you pass __MESSAGE__.
+
+What happens at runtime:
+
+  * When __RESULT__ is true: It increments `PASSED_CASES. It prints a green PASS line with the
+    current simulation time ($realtime) only if __DEBUG__ <= DEBUG` (so lower numbers print at lower
+    verbosity, while higher numbers stay quiet unless you turn up global debug logging).
+
+  * When __RESULT__ is false: It increments `FAILED_CASES and always prints a red FAIL line with
+  $realtime, regardless of the debug level.
+
+Example usage:
+  1. Result only
+  `NOTE_CASE(data_out == expected);
+
+  2. Result + debug level (prints PASS only if global `DEBUG >= 2)
+  `NOTE_CASE(data_out == expected, 2);
+
+  3. Result + debug level + custom message (__DEBUG__ is required here)
+  `NOTE_CASE(data_out == expected, 1, ("Mismatch at addr %0h: got %0h", addr, data_out));
 
 */
 
