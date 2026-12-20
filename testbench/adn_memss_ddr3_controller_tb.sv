@@ -18,6 +18,7 @@
 
 module adn_memss_ddr3_controller_tb;
 
+  `TESTBENCH_SETUP
 
   // -------------------------------------------------------------------------
   // Parameters
@@ -753,6 +754,8 @@ module adn_memss_ddr3_controller_tb;
     $display("  Total Read Transactions Completed  : %0d (x 8 beats = %0d beats)", total_reads,
              total_reads * 8);
     $display("=================================================================");
+
+    `NOTE_CASE(1)
 
     $finish;
   end
