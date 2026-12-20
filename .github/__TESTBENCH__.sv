@@ -1,8 +1,8 @@
 `define PASSED_CASES TESTBENCH_CONTROL::passed_cases
 `define FAILED_CASES TESTBENCH_CONTROL::failed_cases
-`define TOP_NAME TESTBENCH_CONTROL::top_name
-`define TEST_NAME TESTBENCH_CONTROL::test_name
-`define TEST_COUNT TESTBENCH_CONTROL::test_count
+`define TOP TESTBENCH_CONTROL::top
+`define TEST TESTBENCH_CONTROL::test
+`define COUNT TESTBENCH_CONTROL::count
 `define VCD TESTBENCH_CONTROL::vcd
 `define DEBUG TESTBENCH_CONTROL::debug
 
@@ -32,15 +32,15 @@ test_report_group test_report = new();                                          
                                                                                                    \
 initial begin                                                                                      \
   $timeformat(-9, 0, "ns");                                                                        \
-  `TOP = $sformatf("%m");                                                                     \
-  if (!$value$plusargs("TN=%s", `TEST)) `TEST = "default";                               \
-  if (!$value$plusargs("TC=%d", `COUNT)) `COUNT = 1;                                     \
+  `TOP = $sformatf("%m");                                                                          \
+  if (!$value$plusargs("TEST=%s", `TEST)) `TEST = "default";                                       \
+  if (!$value$plusargs("COUNT=%d", `COUNT)) `COUNT = 1;                                            \
   if (!$value$plusargs("VCD=%d", `VCD)) `VCD = 0;                                                  \
-  if (`VCD) $dumpfile($sformatf("%s.vcd", `TOP));                                             \
+  if (`VCD) $dumpfile($sformatf("%s.vcd", `TOP));                                                  \
   if (`VCD) $dumpvars(0);                                                                          \
   if (!$value$plusargs("DEBUG=%d", `DEBUG)) `DEBUG = 0;                                            \
   $display("SIMULATING TOP: %s, TEST: %s, COUNT: %0d, VCD: %0d, DEBUG: %0d",                       \
-            `TOP, `TEST, `COUNT, `VCD, `DEBUG);                                     \
+            `TOP, `TEST, `COUNT, `VCD, `DEBUG);                                                    \
 end                                                                                                \
                                                                                                    \
 final begin                                                                                        \
@@ -65,11 +65,11 @@ package TESTBENCH_CONTROL;
   static longint failed_cases;
 
   // Name of the top module being simulated
-  static string top_name;
-  // Name of the test being executed, can be set via command line argument "TN"
-  static string test_name;
-  // Number of test iterations to run, can be set via command line argument "TC"
-  static int test_count;
+  static string top;
+  // Name of the test being executed, can be set via command line argument "TEST"
+  static string test;
+  // Number of test iterations to run, can be set via command line argument "COUNT"
+  static int count;
   // Flag to indicate whether to generate VCD file, can be set via command line argument "VCD"
   static int vcd;
   // Flag to indicate whether to enable debug mode, can be set via command line argument "DEBUG"

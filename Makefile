@@ -16,8 +16,8 @@ BUILD_DIR := $(REPO_ROOT)/build
 LOG_DIR := $(REPO_ROOT)/log
 REPORT_DIR := $(REPO_ROOT)/report
 
-TN    := default
-TC    := 0
+TEST  := default
+COUNT := 0
 VCD   := 0
 DEBUG := 0
 GUI   := 0
@@ -68,13 +68,13 @@ help:
 	@echo -e "    \033[1;32m# Run simulation for a selected top module and test case, etc.\033[0m"
 	@echo -e "    \033[1;32m# The arguments are passed to the testbench to as follows:\033[0m"
 	@echo -e "    \033[0;32m#   TOP   : string top_name;     // TESTBENCH TOP MODULE NAME\033[0m"
-	@echo -e "    \033[0;32m#   TN    : string test_name;    // TEST CASE NAME\033[0m"
-	@echo -e "    \033[0;32m#   TC    : int    test_count;   // REPEAT COUNT\033[0m"
+	@echo -e "    \033[0;32m#   TEST  : string test_name;    // TEST CASE NAME\033[0m"
+	@echo -e "    \033[0;32m#   COUNT : int    test_count;   // REPEAT COUNT\033[0m"
 	@echo -e "    \033[0;32m#   VCD   : int    vcd;          // GENERATE VCD FILE\033[0m"
 	@echo -e "    \033[0;32m#   DEBUG : int    debug;        // ENABLE DEBUG MODE\033[0m"
 	@echo -e "    \033[1;32m# GUI : Run simulation in GUI mode\033[0m"
 	@echo -e "    \033[1;32m# COV : Generate coverage report\033[0m"
-	@echo -e "    \033[0;33mmake\033[0m \033[0;36msimulate\033[0m TOP=\033[0;35m<top_module_name>\033[0m TN=\033[0;35m<test_case_name>\033[0m TC=\033[0;35m<int>\033[0m VCD=\033[0;35m<int>\033[0m DEBUG=\033[0;35m<int>\033[0m GUI=\033[0;35m<0|1>\033[0m"
+	@echo -e "    \033[0;33mmake\033[0m \033[0;36msimulate\033[0m TOP=\033[0;35m<top_module_name>\033[0m TEST=\033[0;35m<test_case_name>\033[0m COUNT=\033[0;35m<int>\033[0m VCD=\033[0;35m<int>\033[0m DEBUG=\033[0;35m<int>\033[0m GUI=\033[0;35m<0|1>\033[0m"
 	@echo ""
 	@echo -e "    \033[1;32m# Clean build directory\033[0m"
 	@echo -e "    \033[0;33mmake\033[0m \033[0;36mclean\033[0m"
@@ -152,8 +152,8 @@ ifeq ($(GUI), 0)
 else
 	@echo "-gui --autoloadwcfg --view $(REPO_ROOT)/wcfg/snap_$(TOP).wcfg" > $@
 endif
-	@echo "--testplusarg TN=$(TN)" >> $@
-	@echo "--testplusarg TC=$(TC)" >> $@
+	@echo "--testplusarg TEST=$(TEST)" >> $@
+	@echo "--testplusarg COUNT=$(COUNT)" >> $@
 	@echo "--testplusarg VCD=$(VCD)" >> $@
 	@echo "--testplusarg DEBUG=$(DEBUG)" >> $@
 
@@ -212,11 +212,11 @@ __ENV_BUILD__:
 .PHONY: simulate
 simulate:
 	@make -s __ENV_BUILD__ TOP=$(TOP)
-	@make -s __PRE_SIMULATE__ TOP=$(TOP) TN=$(TN) TC=$(TC)
-	@make -s $(BUILD_DIR)/XSIM_ARGS GUI=$(GUI) TN=$(TN) TC=$(TC) VCD=$(VCD) DEBUG=$(DEBUG)
-	@echo -e "\033[1;33m#\033[0m Simulating TOP:$(TOP) Test:$(TN) Count:$(TC)"
-	@cd $(BUILD_DIR) && $(XSIM) snap_$(TOP) -f $(BUILD_DIR)/XSIM_ARGS --cov_db_name ${TOP} -log $(LOG_DIR)/xsim_$(TOP)_$(TN)_$(shell date +%Y%m%d_%H%M%S).log $(H_EW)
-	@make -s __POST_SIMULATE__ TOP=$(TOP) TN=$(TN) TC=$(TC)
+	@make -s __PRE_SIMULATE__ TOP=$(TOP) TEST=$(TEST) COUNT=$(COUNT)
+	@make -s $(BUILD_DIR)/XSIM_ARGS GUI=$(GUI) TEST=$(TEST) COUNT=$(COUNT) VCD=$(VCD) DEBUG=$(DEBUG)
+	@echo -e "\033[1;33m#\033[0m Simulating TOP:$(TOP) Test:$(TEST) Count:$(COUNT)"
+	@cd $(BUILD_DIR) && $(XSIM) snap_$(TOP) -f $(BUILD_DIR)/XSIM_ARGS --cov_db_name ${TOP} -log $(LOG_DIR)/xsim_$(TOP)_$(TEST)_$(COUNT)_$(shell date +%Y%m%d_%H%M%S).log $(H_EW)
+	@make -s __POST_SIMULATE__ TOP=$(TOP) TEST=$(TEST) COUNT=$(COUNT)
 ifneq ($(VCD), 0)
 	@echo -e "\033[1;33m#\033[0m Loading VCD waveform file"
 	@gtkwave $(REPO_ROOT)/wcfg/$(TOP).gtkw || gtkwave $(BUILD_DIR)/$(TOP).vcd
@@ -224,9 +224,9 @@ endif
 ifneq ($(COV), 0)
 	@echo -e "\033[1;33m#\033[0m Generating coverage results"
 	@make -s $(REPORT_DIR)
-	@cd $(BUILD_DIR) && $(XCRG) -report_format html --cov_db_name ${TOP} --log ${LOG_DIR}/xcrg_$(TOP)_$(TN)_$(shell date +%Y%m%d_%H%M%S).log $(O_EW)
-	@mv ${BUILD_DIR}/xsim_coverage_report/functionalCoverageReport $(REPORT_DIR)/$(TOP)_$(TN)_$(shell date +%Y%m%d_%H%M%S)
-	@echo "$(REPORT_DIR)/$(TOP)_$(TN)_$(shell date +%Y%m%d_%H%M%S)/dashboard.html"
+	@cd $(BUILD_DIR) && $(XCRG) -report_format html --cov_db_name ${TOP} --log ${LOG_DIR}/xcrg_$(TOP)_$(TEST)_$(COUNT)_$(shell date +%Y%m%d_%H%M%S).log $(O_EW)
+	@mv ${BUILD_DIR}/xsim_coverage_report/functionalCoverageReport $(REPORT_DIR)/$(TOP)_$(TEST)_$(COUNT)_$(shell date +%Y%m%d_%H%M%S)
+	@echo "$(REPORT_DIR)/$(TOP)_$(TEST)_$(COUNT)_$(shell date +%Y%m%d_%H%M%S)/dashboard.html"
 endif
 
 .PHONY: compile_submodule

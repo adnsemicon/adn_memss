@@ -36,13 +36,13 @@ See LICENSE file in the project root for full license information
 +---------------+---------+------------------------------------------------------------------------+
 | `FAILED_CASES | longint | Counter for the number of failed test cases                            |
 +---------------+---------+------------------------------------------------------------------------+
-| `TOP     | string  | Name of the top module being simulated                                 |
+| `TOP          | string  | Name of the top module being simulated                                 |
 +---------------+---------+------------------------------------------------------------------------+
-| `TEST    | string  | Name of the test being executed, can be set via command line argument  |
-|               |         | `TN` (default `"default"`)                                             |
+| `TEST         | string  | Name of the test being executed, can be set via command line argument  |
+|               |         | `TEST` (default `"default"`)                                           |
 +---------------+---------+------------------------------------------------------------------------+
-| `COUNT   | int     | Number of test iterations to run, can be set via command line argument |
-|               |         | `TC` (default `1`)                                                     |
+| `COUNT        | int     | Number of test iterations to run, can be set via command line argument |
+|               |         | `COUNT` (default `1`)                                                  |
 +---------------+---------+------------------------------------------------------------------------+
 | `VCD          | int     | Flag to indicate whether to generate VCD file, can be set via command  |
 |               |         | line argument `VCD` (default `0`)                                      |

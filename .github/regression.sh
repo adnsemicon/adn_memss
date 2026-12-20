@@ -14,13 +14,13 @@
 ci_simulate () {
   start_time=$(date +%s)
   # Print a timestamped, colored status message (yellow) without newline
-  echo -n -e " $(date +%x\ %H:%M:%S) - \033[1;33mSIMULATING TB:$1 TN:$2 TC:$3\033[0m"
+  echo -n -e " $(date +%x\ %H:%M:%S) - \033[1;33mSIMULATING TOP:$1 TEST:$2 COUNT:$3\033[0m"
   # Run the make simulate target quietly. STDERR/STDOUT are redirected to /dev/null
-  make -s simulate TOP=$1 TN=$2 TC=$3 DEBUG=0 GUI=0 VCD=0 COV=0 > /dev/null 2>&1
+  make -s simulate TOP=$1 TEST=$2 COUNT=$3 DEBUG=0 GUI=0 VCD=0 COV=0 > /dev/null 2>&1
   end_time=$(date +%s)
   time_diff=$((end_time - start_time))
   # Print Done in green with elapsed time
-  echo -e "\033[1G\033[1;32mDone!\033[0m ($time_diff seconds)   \033[21G - \033[1;33mSIMULATING TB:$1 TN:$2 TC:$3\033[0m"
+  echo -e "\033[1G\033[1;32mDone!\033[0m ($time_diff seconds)   \033[21G - \033[1;33mSIMULATING TOP:$1 TEST:$2 COUNT:$3\033[0m"
 }
 
 ################################################################################
