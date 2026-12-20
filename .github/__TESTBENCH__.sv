@@ -24,7 +24,6 @@ end                                                                             
 
 `define TESTBENCH_SETUP                                                                            \
 initial $display("\033[7;38m################ TEST STARTED ################\033[0m");               \
-import TESTBENCH_CONTROL::*;                                                                       \
                                                                                                    \
 covergroup test_report_group with function sample (bit case_ok);                                   \
   coverpoint case_ok {bins pass = {1}; illegal_bins fail = {0};}                                   \

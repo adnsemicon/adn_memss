@@ -762,7 +762,7 @@ module adn_memss_ddr3_controller_tb;
 
   // Safety timeout
   initial begin
-    // $dumpfile("adn_memss_ddr3_controller_tb.vcd");
+    // $dumpfile("adn_memss_ddr3_controller_tb.`VCD");
     // $dumpvars(0, adn_memss_ddr3_controller_tb);
     $timeformat(-3, 3, "ms", 12);
     fork
