@@ -47,9 +47,6 @@ LINE_4 := See LICENSE file in the project root for full license information
 
 XVLOG_FLAGS += -sv
 XVLOG_FLAGS += -d SIMULATION
-ifneq ($(DEBUG), 0)
-XVLOG_FLAGS += -d DEBUG
-endif
 
 ####################################################################################################
 # VIVADO
