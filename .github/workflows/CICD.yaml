@@ -17,6 +17,7 @@ jobs:
         uses: actions/checkout@v5
         with:
           token: ${{ secrets.ADN_SECRET_FOEZ_PAT }}
+          ref: ${{ github.head_ref }}
 
       - name: Process tagged files
         id: tagged-files
@@ -59,14 +60,17 @@ jobs:
 
       - name: Commit and push changes
         shell: bash
+        env:
+          TARGET_BRANCH: ${{ github.head_ref || github.ref_name }}
         run: |
           source /tools/Xilinx/Vivado/2024.2/.settings64-Vivado.sh
+          echo "TARGET_BRANCH:${TARGET_BRANCH}"
           git config user.name "Foez Ahmed"
           git config user.email "foez.official@gmail.com"
           git add .
           git restore --staged submodule || true
           git commit -m "auto-update" || make regression
-          git push origin $(git branch --show-current)
+          git push origin "HEAD:refs/heads/${TARGET_BRANCH}"
 
       - name: Fail if regression issues
         shell: bash
