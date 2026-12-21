@@ -67,7 +67,7 @@ jobs:
           git add .
           git restore --staged submodule || true
           git commit -m "auto-update" || make regression
-          git push origin HEAD
+          git push origin HEAD:refs/heads/${{ github.head_ref || github.ref_name }}
 
       - name: Fail if regression issues
         shell: bash
