@@ -17,7 +17,6 @@ jobs:
         uses: actions/checkout@v5
         with:
           token: ${{ secrets.ADN_SECRET_FOEZ_PAT }}
-          ref: ${{ github.head_ref || github.ref_name }}
 
       - name: Process tagged files
         id: tagged-files
@@ -67,7 +66,7 @@ jobs:
           git add .
           git restore --staged submodule || true
           git commit -m "auto-update" || make regression
-          git push origin HEAD:refs/heads/${{ github.head_ref || github.ref_name }}
+          git push origin $(git branch --show-current)
 
       - name: Fail if regression issues
         shell: bash
