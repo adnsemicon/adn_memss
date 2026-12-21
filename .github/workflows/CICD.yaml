@@ -17,6 +17,7 @@ jobs:
         uses: actions/checkout@v5
         with:
           token: ${{ secrets.ADN_SECRET_FOEZ_PAT }}
+          ref: ${{ github.head_ref || github.ref_name }}
 
       - name: Process tagged files
         id: tagged-files
