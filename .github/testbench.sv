@@ -1,9 +1,11 @@
 /*
 
-| TEST CASE | DATE       | AUTHOR          | DESCRIPTION                                           |
+@#nemotron, describe the testbench here
+
+| TEST NAME | DATE       | AUTHOR          | DESCRIPTION                                           |
 |-----------|------------|-----------------|-------------------------------------------------------|  
-| TC_001    | YYYY-MM-DD | __AUTHOR_NAME__ | Test case description goes here                       |
-| TC_002    | YYYY-MM-DD | __AUTHOR_NAME__ | Test case description goes here                       |
+| TC_001    | YYYY-MM-DD | __AUTHOR_NAME__ | Test description goes here                       |
+| TC_002    | YYYY-MM-DD | __AUTHOR_NAME__ | Test description goes here                       |
 
 | REVISION | DATE       | AUTHOR          | DESCRIPTION                                            |
 |----------|------------|-----------------|--------------------------------------------------------|
