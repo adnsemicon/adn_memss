@@ -34,6 +34,7 @@ ci_simulate () {
     echo -e "Duration  : ${total_time}s"
     if [ "$sim_status" -ne 0 ] && [ -z "$issues" ]; then
       echo -e "Reason    : make simulate exited with status $sim_status"
+      printf '%s\n' "$issues"
       echo "make simulate exited with status $sim_status (TOP:$1 TEST:$2 COUNT:$3)" > ./log/ci_issues.log
     else
       printf '%s\n' "$issues" > ./log/ci_issues.log

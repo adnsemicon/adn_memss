@@ -64,6 +64,7 @@ jobs:
           TARGET_BRANCH: ${{ github.head_ref || github.ref_name }}
         run: |
           source /tools/Xilinx/Vivado/2024.2/.settings64-Vivado.sh
+          export PATH="/tools/riscv_gcc/bin:/tools/spike/bin:$PATH"
           echo "TARGET_BRANCH:${TARGET_BRANCH}"
           git config user.name "Foez Ahmed"
           git config user.email "foez.official@gmail.com"
