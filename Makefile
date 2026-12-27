@@ -178,21 +178,15 @@ compile_this_module:
 		echo -e "\033[1;33m#\033[0m Source files have not changed, skipping compilation."; \
 	else \
 		echo -e "\033[1;33m#\033[0m Source files have changed, recompiling..."; \
-		rm -rf $(BUILD_DIR)/xelab_*; \
+		rm -rf $(BUILD_DIR)/xsim.dir/snap_*; \
 		cd $(BUILD_DIR) && $(XVLOG) $(XVLOG_FLAGS) $(REPO_ROOT)/.github/__TESTBENCH__.sv -f $(REPO_ROOT)/reuse.f -f $(BUILD_DIR)/local.f -log $(LOG_DIR)/xvlog_$(shell date +%Y%m%d_%H%M%S).log $(O_EW); \
 		cp $(BUILD_DIR)/hash_new $(BUILD_DIR)/hash_old; \
 	fi
 
 # Elaborate
-$(BUILD_DIR)/xelab_$(TOP):
+$(BUILD_DIR)/xsim.dir/snap_$(TOP):
 	@echo -e "\033[1;33m#\033[0m Elaborating $(TOP)"
 	@cd $(BUILD_DIR) && $(XELAB) $(TOP) -s snap_$(TOP) -debug all -timescale 1ps/1ps -log $(LOG_DIR)/xelab_$(TOP)_$(shell date +%Y%m%d_%H%M%S).log $(O_EW)
-	@if [ $$? -ne 0 ]; then \
-		echo -e "\033[1;31m#\033[0m Elaboration failed, check log file $(LOG_DIR)/xelab_$(TOP)_$(shell date +%Y%m%d_%H%M%S).log"; \
-		exit 1; \
-	else \
-		echo "" > $(BUILD_DIR)/xelab_$(TOP); \
-	fi
 
 .PHONY: __ENV_BUILD__
 __ENV_BUILD__:
@@ -201,7 +195,7 @@ __ENV_BUILD__:
 	@make -s $(REPO_ROOT)/reuse.f
 	@make -s $(BUILD_DIR)/local.f
 	@make -s compile_all
-	@make -s $(BUILD_DIR)/xelab_$(TOP)
+	@make -s $(BUILD_DIR)/xsim.dir/snap_$(TOP)
 
 .PHONY: __PRE_SIMULATE__
 .PHONY: __POST_SIMULATE__
@@ -234,7 +228,7 @@ compile_submodule:
 	FILE_HASH=$$(cat $(BUILD_DIR)/$(SUB)_commit 2>/dev/null || echo ""); \
 	if [ "$$SUB_HASH" != "$$FILE_HASH" ] || [ -z "$$SUB_HASH" ]; then \
 		echo -e "\033[1;33m#\033[0m Submodule $(SUB) commit has changed, recompiling..."; \
-		rm -f $(BUILD_DIR)/xelab_*; \
+		rm -f $(BUILD_DIR)/xsim.dir/snap_*; \
 		echo -n $(shell git submodule status $(REPO_ROOT)/submodule/$(SUB) | awk '{print $$1}') > $(BUILD_DIR)/$(SUB)_commit; \
 		cd $(BUILD_DIR) && $(XVLOG) -sv -f $(REPO_ROOT)/submodule/$(SUB)/reuse.f -log $(LOG_DIR)/xvlog_$(SUB)_$(shell date +%Y%m%d_%H%M%S).log $(O_EW); \
 		git submodule status $(REPO_ROOT)/submodule/$(SUB) | awk '{print $$1}' > $(BUILD_DIR)/$(SUB)_commit; \

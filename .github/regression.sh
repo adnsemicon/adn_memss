@@ -9,16 +9,41 @@
 # FUNCTIONS
 ################################################################################
 
-# ci_simulate <TEST> <TOP>
-# Run a single test via `make simulate` and print a short status line with timing.
+# ci_simulate <TOP> <TEST> <COUNT>
+# Run a single test via `make simulate`, exit 1 immediately on failure/error/fatal.
 ci_simulate () {
+  tests_run=$((tests_run + 1))
   start_time=$(date +%s)
   # Print a timestamped, colored status message (yellow) without newline
   echo -n -e " $(date +%x\ %H:%M:%S) - \033[1;33mSIMULATING TOP:$1 TEST:$2 COUNT:$3\033[0m"
   # Run the make simulate target quietly. STDERR/STDOUT are redirected to /dev/null
-  make -s simulate TOP=$1 TEST=$2 COUNT=$3 DEBUG=0 GUI=0 VCD=0 COV=0 > /dev/null 2>&1
+  make -s simulate TOP="$1" TEST="$2" COUNT="$3" DEBUG=0 GUI=0 VCD=0 COV=0 > /dev/null 2>&1
+  sim_status=$?
   end_time=$(date +%s)
   time_diff=$((end_time - start_time))
+
+  issues=$(grep -s -r -n -E "TEST FAILED|ERROR:|Fatal:" ./log || true)
+  if [ "$sim_status" -ne 0 ] || [ -n "$issues" ]; then
+    echo -e "\033[1G\033[1;31mFAIL!\033[0m ($time_diff seconds)   \033[21G - \033[1;33mSIMULATING TOP:$1 TEST:$2 COUNT:$3\033[0m"
+    mkdir -p ./log
+    total_time=$((end_time - regression_start))
+    echo -e ""
+    echo -e "\033[1;31m_______________________ REGRESSION FAILED _______________________\033[0m"
+    echo -e "Failed at : TOP:$1 TEST:$2 COUNT:$3"
+    echo -e "Tests run : $tests_run"
+    echo -e "Duration  : ${total_time}s"
+    if [ "$sim_status" -ne 0 ] && [ -z "$issues" ]; then
+      echo -e "Reason    : make simulate exited with status $sim_status"
+      echo "make simulate exited with status $sim_status (TOP:$1 TEST:$2 COUNT:$3)" > ./log/ci_issues.log
+    else
+      printf '%s\n' "$issues" > ./log/ci_issues.log
+      echo -e "\nIssues found:"
+      printf '%s\n' "$issues"
+    fi
+    echo -e "\033[1;31m_________________________________________________________________\033[0m"
+    exit 1
+  fi
+
   # Print Done in green with elapsed time
   echo -e "\033[1G\033[1;32mDone!\033[0m ($time_diff seconds)   \033[21G - \033[1;33mSIMULATING TOP:$1 TEST:$2 COUNT:$3\033[0m"
 }
@@ -54,45 +79,33 @@ echo -e "\033[1G\033[1;32mDone!\033[0m ($time_diff seconds)   \033[21G - \033[1;
 # SIMULATE
 ################################################################################
 
+regression_start=$(date +%s)
+tests_run=0
+
 source regression_list
 
 ################################################################################
-# COLLECT & PRINT
+# SUMMARY
 ################################################################################
 
-# Prepare a temporary file to gather issues
-rm -rf temp_ci_issues
-touch temp_ci_issues
+total_time=$(($(date +%s) - regression_start))
+mkdir -p ./log
+: > ./log/ci_issues.log
 
-# Extract common failure/warning markers from logs into the temp file
-grep -s -r "TEST FAILED" ./log >> temp_ci_issues
-grep -s -r "ERROR:" ./log >> temp_ci_issues
-grep -s -r "Fatal:" ./log >> temp_ci_issues
+warnings=$(grep -s -r -n "WARNING:" ./log || true)
+warning_count=0
+if [ -n "$warnings" ]; then
+  warning_count=$(printf '%s\n' "$warnings" | wc -l)
+fi
 
 echo -e ""
-echo -e "\033[1;36m___________________________ CI REPORT ___________________________\033[0m"
-# Print lists of passed/failed/warnings/errors found in log files
-grep -s -r -n "TEST PASSED" ./log
-grep -s -r -n "TEST FAILED" ./log
-grep -s -r -n "WARNING:" ./log
-grep -s -r -n "ERROR:" ./log
-grep -s -r -n "Fatal:" ./log
-
-echo -e "\n"
-echo -e "\033[1;36m____________________________ SUMMARY ____________________________\033[0m"
-
-# Print counts for each category (PASS/FAIL/WARNING/ERROR/Fatal)
-echo -n "PASS    : "
-grep -s -r "TEST PASSED" ./log | wc -l
-echo -n "FAIL    : "
-grep -s -r "TEST FAILED" ./log | wc -l
-echo -n "WARNING : "
-grep -s -r "WARNING:" ./log | wc -l
-echo -n "ERROR   : "
-grep -s -r "ERROR:" ./log | wc -l
-echo -n "Fatal   : "
-grep -s -r "Fatal:" ./log | wc -l
-echo -e ""
-
-# Move the collected issues into the log directory for inspection
-mv temp_ci_issues ./log/ci_issues.log
+echo -e "\033[1;32m_______________________ REGRESSION SUMMARY ______________________\033[0m"
+echo -e "Status    : \033[1;32mPASSED\033[0m"
+echo -e "Tests run : $tests_run"
+echo -e "Duration  : ${total_time}s"
+echo -e "Warnings  : $warning_count"
+if [ "$warning_count" -gt 0 ]; then
+  echo -e "\nWarnings:"
+  printf '%s\n' "$warnings"
+fi
+echo -e "\033[1;32m_________________________________________________________________\033[0m"
