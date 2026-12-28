@@ -2,6 +2,8 @@
 
 @#nemotron, describe the testbench here
 
+@#nemotron, mention the level of different debugs
+
 | TEST NAME | DATE       | AUTHOR          | DESCRIPTION                                           |
 |-----------|------------|-----------------|-------------------------------------------------------|  
 | TC_001    | YYYY-MM-DD | __AUTHOR_NAME__ | Test description goes here                       |
