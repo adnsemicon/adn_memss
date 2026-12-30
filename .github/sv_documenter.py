@@ -677,10 +677,6 @@ def render_markdown(model: DocumentModel, output_dir: Path, emit_svg: bool) -> P
         lines.append("## Top IO\n")
         lines.append(f"<img src=\"./{title_name}_top.svg\">\n")
 
-        des_svg = output_dir / f"{title_name}_des.svg"
-        if file_exists(str(des_svg)):
-            lines.append(f"<img src=\"./{title_name}_des.svg\">\n")
-
     lines.append("## Parameters\n")
     lines.append(
         render_table(
@@ -691,6 +687,10 @@ def render_markdown(model: DocumentModel, output_dir: Path, emit_svg: bool) -> P
 
     if model.ports:
         lines.append("## Ports\n")
+        if emit_svg:
+            des_svg = output_dir / f"{title_name}_des.svg"
+            if file_exists(str(des_svg)):
+                lines.append(f"<img src=\"./{title_name}_des.svg\">\n")
         lines.append(
             render_table(
                 ["Name", "Direction", "Type", "Dimension", "Description"],

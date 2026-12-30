@@ -123,7 +123,7 @@ $(REPO_ROOT)/reuse.f:
 	@git submodule update --init --depth 1 || true
 	@echo -e "\033[1;33m#\033[0m Generating Reusable IP Filelist"
 	@echo "-i $(REPO_ROOT)/include" > $(REPO_ROOT)/reuse.f
-ifeq ($(HAS_SUBMODULES), 1)
+ifneq ($(HAS_SUBMODULES), 0)
 	@((cat $$(find $(REPO_ROOT)/submodule -mindepth 2 -maxdepth 2 -name "reuse.f") || true) | grep -E "^-i " ) >> $(REPO_ROOT)/reuse.f
 endif
 	@find $(REPO_ROOT)/interface -maxdepth 1 -name "*.sv" >> $(REPO_ROOT)/reuse.f

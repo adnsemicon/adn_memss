@@ -14,8 +14,8 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-# Nemotron 3.5 Lightning 30B A3B (NVIDIA API Catalog / build.nvidia.com, OpenAI-compatible endpoint)
-DEFAULT_MODEL = "nvidia/nemotron-3.5-lightning-30b-a3b"
+# Qwen4 35B A3B (NVIDIA API Catalog / build.nvidia.com, OpenAI-compatible endpoint)
+DEFAULT_MODEL = "qwen/qwen4-35b-a3b"
 DEFAULT_BASE_URL = "https://integrate.api.nvidia.com/v1"
 API_KEY_ENV = "NVIDIA_API_KEY"
 
@@ -34,7 +34,7 @@ DEFAULT_TIMEOUT = 300.0
 MAX_RETRY_DELAY = 120.0
 RETRYABLE_STATUS = {408, 409, 425, 429, 500, 502, 503, 504}
 
-MODEL_FAMILY_PATTERN = re.compile(r"nemotron-3\.5-lightning", re.IGNORECASE)
+MODEL_FAMILY_PATTERN = re.compile(r"qwen4-35b-a3b", re.IGNORECASE)
 THINK_PATTERN = re.compile(r"<think>.*?</think>\s*", re.DOTALL | re.IGNORECASE)
 DIRECTIVE_PATTERN = re.compile(
 	r"(?m)^\s*(?://|#|--|/\*+|\*+)?\s*@nemotron\b(?P<instruction>.*)$"
@@ -293,7 +293,7 @@ class NvidiaClient:
 		return text
 
 	def latest_model_version(self) -> tuple[dict, list[dict]]:
-		"""Query the model catalog and return the newest Nemotron 3.5 Lightning entry plus all matches."""
+		"""Query the model catalog and return the newest Qwen4 35B A3B entry plus all matches."""
 		data = self.request_json("GET", "/models")
 		models = data.get("data")
 		if not isinstance(models, list):
@@ -304,7 +304,7 @@ class NvidiaClient:
 			if isinstance(entry, dict) and MODEL_FAMILY_PATTERN.search(str(entry.get("id", "")))
 		]
 		if not matches:
-			raise NvidiaApiError("No Nemotron 3.5 Lightning models are listed in the NVIDIA model catalog.")
+			raise NvidiaApiError("No Qwen4 35B A3B models are listed in the NVIDIA model catalog.")
 
 		matches.sort(key=lambda entry: (int(entry.get("created") or 0), str(entry.get("id", ""))))
 		return matches[-1], matches
@@ -455,14 +455,14 @@ def process_file(
 def print_latest_version(client: NvidiaClient) -> None:
 	latest, matches = client.latest_model_version()
 	latest_id = latest.get("id")
-	print(f"Latest Nemotron 3.5 Lightning version: {latest_id}")
+	print(f"Latest Qwen4 35B A3B version: {latest_id}")
 	created = latest.get("created")
 	if created:
 		print(f"Published: {time.strftime('%Y-%m-%d %H:%M:%S UTC', time.gmtime(int(created)))}")
 	if latest.get("owned_by"):
 		print(f"Owner: {latest['owned_by']}")
 	if len(matches) > 1:
-		print("All available Nemotron 3.5 Lightning versions:")
+		print("All available Qwen4 35B A3B versions:")
 		for entry in matches:
 			print(f"  - {entry.get('id')}")
 	if latest_id != client.model:
@@ -472,8 +472,8 @@ def print_latest_version(client: NvidiaClient) -> None:
 def parse_args() -> argparse.Namespace:
 	parser = argparse.ArgumentParser(
 		description=(
-			"Apply @nemotron directives in a text file using Nemotron 3.5 Lightning 30B A3B and write the result "
-			"to nemotron.<original-name>, or print the latest Nemotron 3.5 Lightning version with --latest-version."
+			"Apply @nemotron directives in a text file using Qwen4 35B A3B and write the result "
+			"to nemotron.<original-name>, or print the latest Qwen4 35B A3B version with --latest-version."
 		)
 	)
 	parser.add_argument(
@@ -489,7 +489,7 @@ def parse_args() -> argparse.Namespace:
 	parser.add_argument(
 		"--latest-version",
 		action="store_true",
-		help="Fetch the latest Nemotron 3.5 Lightning model version from the NVIDIA API catalog and print it.",
+		help="Fetch the latest Qwen4 35B A3B model version from the NVIDIA API catalog and print it.",
 	)
 	parser.add_argument(
 		"--api-key",
@@ -602,7 +602,7 @@ def main() -> int:
 
 		print(
 			f"Created {output_path} applying {directives_applied} directive(s) "
-			f"with {client.requests_made} Nemotron request(s)."
+			f"with {client.requests_made} Qwen request(s)."
 		)
 		return 0
 	finally:
