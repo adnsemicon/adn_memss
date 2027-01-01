@@ -51,6 +51,9 @@ See LICENSE file in the project root for full license information
 | `VCD          | int     | Flag to indicate whether to generate VCD file, can be set via command  |
 |               |         | line argument `VCD` (default `0`)                                      |
 +---------------+---------+------------------------------------------------------------------------+
+| `DUMPVARS     | int     | Hierarchy depth to include in the VCD dump, passed to `$dumpvars`;    |
+|               |         | can be set via compile-time macro (default `0`, all levels)           |
++---------------+---------+------------------------------------------------------------------------+
 | `DEBUG        | int     | Flag to indicate whether to enable debug mode, can be set via command  |
 |               |         | line argument `DEBUG` (default `0`)                                    |
 +---------------+---------+------------------------------------------------------------------------+
@@ -117,6 +120,10 @@ module testbench_model;
   // INTERFACES
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
+  // For details see: 
+  // https://github.com/adnsemicon/adn_common/blob/main/document/interface/adn_common_clock_reset_if.md
+  adn_common_clock_reset_if ctrl_if ();
+
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // CLASSES
   //////////////////////////////////////////////////////////////////////////////////////////////////
@@ -142,6 +149,11 @@ module testbench_model;
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
   initial begin  // main initial
+
+    ctrl_if.apply_reset();
+    ctrl_if.start_clock();
+
+    ctrl_if.wait_cycles(10);
 
     `NOTE_CASE(1, 0, ("Basic check passed"));
     `NOTE_CASE(0, 0, ("Example failure"));

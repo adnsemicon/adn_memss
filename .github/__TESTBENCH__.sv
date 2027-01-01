@@ -37,7 +37,7 @@ initial begin                                                                   
   if (!$value$plusargs("COUNT=%d", `COUNT)) `COUNT = 1;                                            \
   if (!$value$plusargs("VCD=%d", `VCD)) `VCD = 0;                                                  \
   if (`VCD) $dumpfile($sformatf("%s.vcd", `TOP));                                                  \
-  if (`VCD) $dumpvars(0);                                                                          \
+  if (`VCD) $dumpvars(1);                                                                          \
   if (!$value$plusargs("DEBUG=%d", `DEBUG)) `DEBUG = 0;                                            \
   $display("SIMULATING TOP: %s, TEST: %s, COUNT: %0d, VCD: %0d, DEBUG: %0d",                       \
             `TOP, `TEST, `COUNT, `VCD, `DEBUG);                                                    \
