@@ -19,6 +19,11 @@ jobs:
           token: ${{ secrets.ADN_SECRET_FOEZ_PAT }}
           ref: ${{ github.head_ref }}
 
+      - name: copyright year update
+        shell: bash
+        run: |
+          git grep -l 'Copyright (c) [0-9]\{4\} ADN Semiconductors' | xargs perl -pi -e "s/Copyright \\(c\\) \\d{4} ADN Semiconductors/Copyright (c) $(date +%Y) ADN Semiconductors/g"
+
       - name: Process tagged files
         id: tagged-files
         timeout-minutes: 60
